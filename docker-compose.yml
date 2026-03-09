@@ -1,0 +1,19 @@
+version: "3.9"
+services:
+  api:
+    build:
+      context: ./apps/api
+    container_name: proxy-suite-api
+    ports:
+      - "4141:4141"
+    restart: unless-stopped
+
+  panel:
+    build:
+      context: ./apps/panel
+    container_name: proxy-suite-panel
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+    restart: unless-stopped

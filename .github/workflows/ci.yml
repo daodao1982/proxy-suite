@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  changed-paths:
+    runs-on: ubuntu-latest
+    outputs:
+      api: ${{ steps.filter.outputs.api }}
+      panel: ${{ steps.filter.outputs.panel }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            api:
+              - 'apps/api/**'
+            panel:
+              - 'apps/panel/**'
+
+  api:
+    needs: changed-paths
+    if: needs.changed-paths.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build API image
+        run: docker build ./apps/api -t proxy-suite-api:ci
+
+  panel:
+    needs: changed-paths
+    if: needs.changed-paths.outputs.panel == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Panel image
+        run: docker build ./apps/panel -t proxy-suite-panel:ci
